@@ -3,7 +3,17 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, ShieldCheck, Activity, CalendarCheck2, FileHeart } from "lucide-react";
+import {
+  Loader2,
+  ShieldCheck,
+  Activity,
+  CalendarCheck2,
+  FileHeart,
+  Copy,
+  Check,
+  KeyRound,
+  ArrowUpLeft,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -27,11 +37,15 @@ const signupSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 type SignupFormValues = z.infer<typeof signupSchema>;
 
+const DEMO_EMAIL = "medicore.demo@example.com";
+const DEMO_PASSWORD = "MediCoreDemo@2026!";
+
 export function AuthPage() {
   const { user, loading, configured, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [tab, setTab] = useState<"signin" | "signup">("signin");
+  const [copiedField, setCopiedField] = useState<"email" | "password" | null>(null);
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -78,6 +92,34 @@ export function AuthPage() {
       toast.success("Account created! Welcome to MediCore.");
       navigate("/");
     }
+  };
+
+  const handleCopyCredential = async (field: "email" | "password", value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "absolute";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopiedField(field);
+    toast.success(`Demo ${field} copied to clipboard.`);
+    window.setTimeout(() => {
+      setCopiedField((current) => (current === field ? null : current));
+    }, 1800);
+  };
+
+  const handleUseDemoAccount = () => {
+    setTab("signin");
+    loginForm.setValue("email", DEMO_EMAIL, { shouldDirty: true, shouldValidate: true });
+    loginForm.setValue("password", DEMO_PASSWORD, { shouldDirty: true, shouldValidate: true });
+    toast.success("Demo credentials filled in. Click “Sign in to workspace” to continue.");
   };
 
   return (
@@ -258,6 +300,102 @@ export function AuthPage() {
                 </form>
               </TabsContent>
             </Tabs>
+
+            {/* Demo Account Section */}
+            <div className="rounded-xl border border-coral-100 bg-[#FFFBFB] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-coral-50 text-[#E25349]">
+                    <KeyRound className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-semibold text-foreground leading-tight">
+                      Demo Account
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                      Use these credentials to explore MediCore
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-full border border-[#2B8A6E]/25 bg-[#2B8A6E]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2B8A6E]">
+                  Ready
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                      Email
+                    </p>
+                    <p className="font-mono text-xs text-foreground truncate select-all">
+                      {DEMO_EMAIL}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void handleCopyCredential("email", DEMO_EMAIL)}
+                    className="h-7 shrink-0 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted"
+                    aria-label="Copy demo email"
+                  >
+                    {copiedField === "email" ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#2B8A6E]" />
+                        <span className="text-[#2B8A6E]">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                      Password
+                    </p>
+                    <p className="font-mono text-xs text-foreground truncate select-all">
+                      {DEMO_PASSWORD}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void handleCopyCredential("password", DEMO_PASSWORD)}
+                    className="h-7 shrink-0 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted"
+                    aria-label="Copy demo password"
+                  >
+                    {copiedField === "password" ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#2B8A6E]" />
+                        <span className="text-[#2B8A6E]">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="soft"
+                onClick={handleUseDemoAccount}
+                className="w-full h-8 text-xs font-semibold text-[#E25349] border-coral-200/80 bg-coral-50 hover:bg-coral-100/80"
+              >
+                <ArrowUpLeft className="h-3.5 w-3.5" />
+                Use Demo Account
+              </Button>
+            </div>
 
             <div className="pt-3 border-t border-border/70 flex items-center gap-2 text-[11px] text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 text-success shrink-0" />

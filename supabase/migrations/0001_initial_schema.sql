@@ -264,7 +264,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS trg_appointments_conflict ON appointments;
 CREATE TRIGGER trg_appointments_conflict
@@ -442,7 +442,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS trg_admissions_bed_sync ON admissions;
 CREATE TRIGGER trg_admissions_bed_sync
