@@ -12,6 +12,9 @@ import {
   BedDouble,
   Pill,
   ShieldAlert,
+  ReceiptIndianRupee,
+  FlaskConical,
+  Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,15 +30,34 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { AdmissionStatusBadge, AppointmentStatusBadge } from "@/components/StatusBadge";
+import {
+  AdmissionStatusBadge,
+  AppointmentStatusBadge,
+  LabStatusBadge,
+  PaymentStatusBadge,
+} from "@/components/StatusBadge";
+import { InvoiceModal } from "@/components/InvoiceModal";
+import { LabReportModal } from "@/components/LabReportModal";
 import { TableSkeleton } from "@/components/LoadingState";
 import { EmptyState } from "@/components/EmptyState";
 import { getPatientById } from "@/services/patients";
 import { listAppointments } from "@/services/appointments";
 import { listMedicalRecords, listPrescriptions, listVitals } from "@/services/medicalRecords";
 import { listAdmissions } from "@/services/admissions";
-import type { Admission, Appointment, MedicalRecord, Patient, Prescription, Vitals } from "@/types";
-import { formatDate, formatDateTime, formatTime, getAge, getInitials } from "@/utils/format";
+import { computeBillingSummary, listInvoices } from "@/services/billing";
+import { listLabReports } from "@/services/labReports";
+import {
+  PAYMENT_METHOD_LABELS,
+  type Admission,
+  type Appointment,
+  type BillingInvoice,
+  type LabReport,
+  type MedicalRecord,
+  type Patient,
+  type Prescription,
+  type Vitals,
+} from "@/types";
+import { formatDate, formatDateTime, formatINR, formatTime, getAge, getInitials } from "@/utils/format";
 
 export function PatientProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -47,19 +69,25 @@ export function PatientProfilePage() {
   const [vitals, setVitals] = useState<Vitals[]>([]);
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [admissions, setAdmissions] = useState<Admission[]>([]);
+  const [invoices, setInvoices] = useState<BillingInvoice[]>([]);
+  const [labReports, setLabReports] = useState<LabReport[]>([]);
+  const [selectedInvoice, setSelectedInvoice] = useState<BillingInvoice | null>(null);
+  const [selectedReport, setSelectedReport] = useState<LabReport | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!id) return;
     setLoading(true);
     try {
-      const [p, appts, recs, vit, rxs, adms] = await Promise.all([
+      const [p, appts, recs, vit, rxs, adms, invs, labs] = await Promise.all([
         getPatientById(id),
         listAppointments({ patientId: id }),
         listMedicalRecords({ patientId: id }),
         listVitals(id),
         listPrescriptions(id),
         listAdmissions({ patientId: id }),
+        listInvoices({ patientId: id }).catch(() => [] as BillingInvoice[]),
+        listLabReports({ patientId: id }).catch(() => [] as LabReport[]),
       ]);
       setPatient(p);
       setAppointments(appts);
@@ -67,6 +95,8 @@ export function PatientProfilePage() {
       setVitals(vit);
       setPrescriptions(rxs);
       setAdmissions(adms);
+      setInvoices(invs);
+      setLabReports(labs);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to load patient profile.");
     } finally {
@@ -227,6 +257,12 @@ export function PatientProfilePage() {
           </TabsTrigger>
           <TabsTrigger value="admissions">
             Admissions ({admissions.length})
+          </TabsTrigger>
+          <TabsTrigger value="billing">
+            Billing ({invoices.length})
+          </TabsTrigger>
+          <TabsTrigger value="labs">
+            Lab Reports ({labReports.length})
           </TabsTrigger>
         </TabsList>
 
@@ -475,7 +511,192 @@ export function PatientProfilePage() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="billing" className="space-y-4">
+          {invoices.length === 0 ? (
+            <EmptyState
+              icon={ReceiptIndianRupee}
+              title="No billing invoices found"
+              description="Invoices linked to this patient will appear here once generated."
+            />
+          ) : (
+            <>
+              {(() => {
+                const s = computeBillingSummary(invoices);
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <Card className="p-4">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
+                        Total Billed
+                      </p>
+                      <p className="text-xl font-bold tabular-nums mt-0.5">
+                        {formatINR(s.totalBilled)}
+                      </p>
+                    </Card>
+                    <Card className="p-4">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
+                        Total Paid
+                      </p>
+                      <p className="text-xl font-bold text-success tabular-nums mt-0.5">
+                        {formatINR(s.totalCollected)}
+                      </p>
+                    </Card>
+                    <Card className="p-4">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
+                        Outstanding Balance
+                      </p>
+                      <p
+                        className={`text-xl font-bold tabular-nums mt-0.5 ${
+                          s.totalOutstanding > 0 ? "text-primary" : "text-success"
+                        }`}
+                      >
+                        {formatINR(s.totalOutstanding)}
+                      </p>
+                    </Card>
+                  </div>
+                );
+              })()}
+              <Card>
+                <CardContent className="p-0">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Invoice #</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead className="text-right">Total</TableHead>
+                        <TableHead className="text-right">Paid</TableHead>
+                        <TableHead className="text-right">Balance</TableHead>
+                        <TableHead>Method</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {invoices.map((inv) => (
+                        <TableRow key={inv.id} className="text-xs">
+                          <TableCell className="font-mono font-semibold">
+                            {inv.invoice_number}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            {formatDate(inv.invoice_date)}
+                          </TableCell>
+                          <TableCell className="text-right font-semibold tabular-nums">
+                            {formatINR(inv.total_amount)}
+                          </TableCell>
+                          <TableCell className="text-right text-success tabular-nums">
+                            {formatINR(inv.amount_paid)}
+                          </TableCell>
+                          <TableCell className="text-right font-semibold tabular-nums">
+                            {formatINR(inv.balance_due)}
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {inv.payment_method ? PAYMENT_METHOD_LABELS[inv.payment_method] : "—"}
+                          </TableCell>
+                          <TableCell>
+                            <PaymentStatusBadge status={inv.payment_status} />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 text-[11px]"
+                              onClick={() => setSelectedInvoice(inv)}
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              Details
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            </>
+          )}
+        </TabsContent>
+
+        <TabsContent value="labs" className="space-y-4">
+          {labReports.length === 0 ? (
+            <EmptyState
+              icon={FlaskConical}
+              title="No laboratory reports found"
+              description="Diagnostic reports ordered for this patient will appear here."
+            />
+          ) : (
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Report ID</TableHead>
+                      <TableHead>Test Panel</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Referring Doctor</TableHead>
+                      <TableHead>Flags</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {labReports.map((rep) => {
+                      const flagged =
+                        rep.status === "completed"
+                          ? (rep.parameters ?? []).filter((p) => p.flag !== "Normal").length
+                          : 0;
+                      return (
+                        <TableRow key={rep.id} className="text-xs">
+                          <TableCell className="font-mono font-semibold">
+                            {rep.report_number}
+                          </TableCell>
+                          <TableCell>
+                            <p className="font-medium text-foreground">{rep.test_name}</p>
+                            <p className="text-[11px] text-muted-foreground">{rep.test_category}</p>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            {formatDate(rep.test_date)}
+                          </TableCell>
+                          <TableCell>{rep.doctor?.full_name ?? "—"}</TableCell>
+                          <TableCell>
+                            {rep.status !== "completed" ? (
+                              <span className="text-muted-foreground">—</span>
+                            ) : flagged > 0 ? (
+                              <Badge variant="warning" className="text-[11px] py-0">
+                                {flagged} flagged
+                              </Badge>
+                            ) : (
+                              <Badge variant="success" className="text-[11px] py-0">
+                                All Normal
+                              </Badge>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <LabStatusBadge status={rep.status} />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 text-[11px]"
+                              onClick={() => setSelectedReport(rep)}
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              View Report
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
       </Tabs>
+
+      <InvoiceModal invoice={selectedInvoice} onClose={() => setSelectedInvoice(null)} />
+      <LabReportModal report={selectedReport} onClose={() => setSelectedReport(null)} />
     </div>
   );
 }

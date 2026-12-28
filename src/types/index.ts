@@ -244,3 +244,95 @@ export const BLOOD_GROUPS: BloodGroupType[] = [
 ];
 
 export const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+
+export type PaymentStatus = "paid" | "partially_paid" | "pending";
+
+export type PaymentMethod = "upi" | "cash" | "card" | "net_banking";
+
+export type LabReportStatus = "completed" | "processing" | "pending";
+
+export type LabParameterFlag = "Normal" | "High" | "Low";
+
+export interface InvoiceLineItem {
+  category: "Consultation" | "Laboratory" | "Medication" | "Other";
+  description: string;
+  amount: number;
+  gst_rate: number;
+  gst_amount: number;
+}
+
+export interface BillingInvoice {
+  id: string;
+  invoice_number: string;
+  patient_id: string;
+  doctor_id: string | null;
+  appointment_id: string | null;
+  invoice_date: string;
+  consultation_charges: number;
+  lab_charges: number;
+  medication_charges: number;
+  other_charges: number;
+  subtotal: number;
+  discount_amount: number;
+  gst_amount: number;
+  total_amount: number;
+  amount_paid: number;
+  balance_due: number;
+  payment_status: PaymentStatus;
+  payment_method: PaymentMethod | null;
+  line_items: InvoiceLineItem[];
+  gst_notes: string | null;
+  notes: string | null;
+  is_demo: boolean;
+  created_at: string;
+  updated_at: string;
+  patient?: Pick<Patient, "id" | "patient_number" | "full_name" | "phone" | "email" | "address">;
+  doctor?: Pick<Doctor, "id" | "doctor_number" | "full_name" | "department" | "specialization">;
+}
+
+export interface LabParameter {
+  name: string;
+  value: string;
+  unit: string;
+  reference_range: string;
+  flag: LabParameterFlag;
+}
+
+export interface LabReport {
+  id: string;
+  report_number: string;
+  patient_id: string;
+  referring_doctor_id: string | null;
+  test_name: string;
+  test_category: string;
+  test_date: string;
+  laboratory_name: string;
+  status: LabReportStatus;
+  parameters: LabParameter[];
+  notes: string | null;
+  is_demo: boolean;
+  created_at: string;
+  updated_at: string;
+  patient?: Pick<Patient, "id" | "patient_number" | "full_name" | "date_of_birth" | "gender" | "blood_group" | "phone">;
+  doctor?: Pick<Doctor, "id" | "doctor_number" | "full_name" | "department" | "specialization">;
+}
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  upi: "UPI",
+  cash: "Cash",
+  card: "Card",
+  net_banking: "Net Banking",
+};
+
+export const LAB_TEST_NAMES = [
+  "Complete Blood Count (CBC)",
+  "Fasting Blood Sugar (FBS)",
+  "HbA1c (Glycated Hemoglobin)",
+  "Lipid Profile",
+  "Liver Function Test (LFT)",
+  "Kidney Function Test (KFT)",
+  "Thyroid Profile (TSH, T3, T4)",
+  "Urine Routine Examination",
+  "Vitamin D (25-OH)",
+  "Vitamin B12",
+] as const;

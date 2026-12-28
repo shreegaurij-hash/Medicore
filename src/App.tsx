@@ -10,6 +10,8 @@ import { DoctorsPage } from "@/pages/DoctorsPage";
 import { AppointmentsPage } from "@/pages/AppointmentsPage";
 import { MedicalRecordsPage } from "@/pages/MedicalRecordsPage";
 import { AdmissionsPage } from "@/pages/AdmissionsPage";
+import { BillingPage } from "@/pages/BillingPage";
+import { LaboratoryPage } from "@/pages/LaboratoryPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { Loader2 } from "lucide-react";
 
@@ -56,6 +58,8 @@ export function App() {
             <Route path="doctors" element={<DoctorsPage />} />
             <Route path="appointments" element={<AppointmentsPage />} />
             <Route path="medical-records" element={<MedicalRecordsPage />} />
+            <Route path="laboratory" element={<LaboratoryPage />} />
+            <Route path="billing" element={<BillingPage />} />
             <Route path="admissions" element={<AdmissionsPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>

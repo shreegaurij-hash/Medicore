@@ -6,6 +6,8 @@ import {
   CalendarDays,
   FileText,
   BedDouble,
+  ReceiptIndianRupee,
+  FlaskConical,
   Settings,
   X,
   ShieldCheck,
@@ -21,6 +23,8 @@ export const NAV_ITEMS = [
   { label: "Doctors", to: "/doctors", icon: Stethoscope },
   { label: "Appointments", to: "/appointments", icon: CalendarDays },
   { label: "Medical Records", to: "/medical-records", icon: FileText },
+  { label: "Laboratory", to: "/laboratory", icon: FlaskConical },
+  { label: "Billing", to: "/billing", icon: ReceiptIndianRupee },
   { label: "Admissions", to: "/admissions", icon: BedDouble },
   { label: "Settings", to: "/settings", icon: Settings },
 ];

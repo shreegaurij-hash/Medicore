@@ -4,6 +4,9 @@ import type {
   AppointmentStatus,
   AvailabilityStatus,
   BedStatus,
+  LabParameterFlag,
+  LabReportStatus,
+  PaymentStatus,
   UserRole,
 } from "@/types";
 import { ROLE_LABELS } from "@/utils/permissions";
@@ -77,4 +80,48 @@ export function RoleBadge({ role }: { role: UserRole }) {
     patient: "muted",
   };
   return <Badge variant={variantMap[role] ?? "muted"}>{ROLE_LABELS[role] ?? role}</Badge>;
+}
+
+export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
+  const map: Record<PaymentStatus, { label: string; variant: "success" | "warning" | "destructive"; dot: string }> = {
+    paid: { label: "Paid", variant: "success", dot: "bg-success" },
+    partially_paid: { label: "Partially Paid", variant: "warning", dot: "bg-warning" },
+    pending: { label: "Pending", variant: "destructive", dot: "bg-destructive" },
+  };
+  const cfg = map[status] ?? map.pending;
+  return (
+    <Badge variant={cfg.variant}>
+      <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+      {cfg.label}
+    </Badge>
+  );
+}
+
+export function LabStatusBadge({ status }: { status: LabReportStatus }) {
+  const map: Record<LabReportStatus, { label: string; variant: "success" | "info" | "warning"; dot: string }> = {
+    completed: { label: "Completed", variant: "success", dot: "bg-success" },
+    processing: { label: "Processing", variant: "info", dot: "bg-info" },
+    pending: { label: "Pending", variant: "warning", dot: "bg-warning" },
+  };
+  const cfg = map[status] ?? map.pending;
+  return (
+    <Badge variant={cfg.variant}>
+      <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+      {cfg.label}
+    </Badge>
+  );
+}
+
+export function LabFlagBadge({ flag }: { flag: LabParameterFlag }) {
+  const map: Record<LabParameterFlag, { variant: "success" | "destructive" | "warning" }> = {
+    Normal: { variant: "success" },
+    High: { variant: "destructive" },
+    Low: { variant: "warning" },
+  };
+  const cfg = map[flag] ?? map.Normal;
+  return (
+    <Badge variant={cfg.variant} className="text-[11px] py-0">
+      {flag}
+    </Badge>
+  );
 }
