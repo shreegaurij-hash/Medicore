@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Admission, Bed, BedStatus, BedType } from "@/types";
 import { extractErrorMessage } from "@/utils/format";
+import { notifyCoveWebhook } from "@/services/webhooks";
 
 export interface AdmissionInput {
   patient_id: string;
@@ -63,6 +64,11 @@ export async function updateBedStatus(id: string, status: BedStatus): Promise<Be
     .select("*")
     .single();
   if (error) throw new Error(extractErrorMessage(error, "Failed to update bed status."));
+  notifyCoveWebhook({
+    event: "beds.updated",
+    table: "beds",
+    record: data as unknown as Record<string, unknown>,
+  });
   return data as Bed;
 }
 
@@ -98,6 +104,11 @@ export async function admitPatient(input: AdmissionInput): Promise<Admission> {
     .single();
 
   if (error) throw new Error(extractErrorMessage(error, "Failed to admit patient."));
+  notifyCoveWebhook({
+    event: "admissions.created",
+    table: "admissions",
+    record: data as unknown as Record<string, unknown>,
+  });
   return data as Admission;
 }
 
@@ -114,5 +125,10 @@ export async function dischargePatient(id: string, dischargeSummary?: string): P
     .single();
 
   if (error) throw new Error(extractErrorMessage(error, "Failed to discharge patient."));
+  notifyCoveWebhook({
+    event: "admissions.updated",
+    table: "admissions",
+    record: data as unknown as Record<string, unknown>,
+  });
   return data as Admission;
 }

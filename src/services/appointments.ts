@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Appointment, AppointmentStatus } from "@/types";
 import { extractErrorMessage } from "@/utils/format";
+import { notifyCoveWebhook } from "@/services/webhooks";
 
 export interface AppointmentInput {
   patient_id: string;
@@ -84,6 +85,11 @@ export async function createAppointment(input: AppointmentInput): Promise<Appoin
     .single();
 
   if (error) throw new Error(extractErrorMessage(error, "Failed to book appointment."));
+  notifyCoveWebhook({
+    event: "appointments.created",
+    table: "appointments",
+    record: data as unknown as Record<string, unknown>,
+  });
   return data as Appointment;
 }
 
@@ -102,10 +108,20 @@ export async function updateAppointment(
     .single();
 
   if (error) throw new Error(extractErrorMessage(error, "Failed to update appointment."));
+  notifyCoveWebhook({
+    event: input.status === "cancelled" ? "appointments.cancelled" : "appointments.updated",
+    table: "appointments",
+    record: data as unknown as Record<string, unknown>,
+  });
   return data as Appointment;
 }
 
 export async function deleteAppointment(id: string): Promise<void> {
   const { error } = await supabase.from("appointments").delete().eq("id", id);
   if (error) throw new Error(extractErrorMessage(error, "Failed to delete appointment."));
+  notifyCoveWebhook({
+    event: "appointments.deleted",
+    table: "appointments",
+    record: { id },
+  });
 }

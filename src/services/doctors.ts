@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { AvailabilityStatus, Doctor } from "@/types";
 import { extractErrorMessage } from "@/utils/format";
+import { notifyCoveWebhook } from "@/services/webhooks";
 
 export interface DoctorInput {
   full_name: string;
@@ -79,5 +80,12 @@ export async function updateDoctor(id: string, input: Partial<DoctorInput> & { i
     .single();
 
   if (error) throw new Error(extractErrorMessage(error, "Failed to update doctor."));
+  if (input.availability !== undefined || input.is_active !== undefined) {
+    notifyCoveWebhook({
+      event: "doctors.availability_updated",
+      table: "doctors",
+      record: data as unknown as Record<string, unknown>,
+    });
+  }
   return data as Doctor;
 }

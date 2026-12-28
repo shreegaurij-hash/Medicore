@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc --noEmit",
+    "typecheck:api": "tsc -p tsconfig.api.json --noEmit",
+    "test:integration": "tsc -p tsconfig.api.json --noEmit false --outDir node_modules/.tmp/api-build && node --test tests/integration-api.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
