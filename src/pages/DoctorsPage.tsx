@@ -345,7 +345,7 @@ export function DoctorsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="d-name">Full Name *</Label>
-                <Input id="d-name" placeholder="Dr. Elena Rostova" {...form.register("full_name")} />
+                <Input id="d-name" placeholder="Dr. Priya Rao" {...form.register("full_name")} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="d-spec">Specialization *</Label>

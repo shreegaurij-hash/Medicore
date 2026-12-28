@@ -167,7 +167,7 @@ test("GET /api/integration/doctors returns active doctors with expected fields",
   const mockDoctor = {
     id: DOCTOR_UUID,
     doctor_number: "DOC-0201",
-    full_name: "Dr. Elena Rostova",
+    full_name: "Dr. Priya Rao",
     specialization: "Interventional Cardiology",
     department: "Cardiology",
     consultation_fee: 220,
@@ -197,7 +197,7 @@ test("GET /api/integration/doctors returns active doctors with expected fields",
 test("POST /api/integration/patients validates required fields and creates patient", async () => {
   const ctx = setupMockEnvAndFetch((req) => {
     if (req.method === "POST") {
-      assert.equal(req.body.full_name, "Jordan Ellis");
+      assert.equal(req.body.full_name, "Rohan Kulkarni");
       assert.equal(req.body.patient_number, undefined);
       return {
         status: 201,
@@ -218,7 +218,7 @@ test("POST /api/integration/patients validates required fields and creates patie
       method: "POST",
       url: "/api/integration/patients",
       headers: API_KEY_HEADER,
-      body: { full_name: "Jordan Ellis" },
+      body: { full_name: "Rohan Kulkarni" },
     });
     const badRes = createMockRes();
     await patientsHandler(badReq, badRes);
@@ -230,7 +230,7 @@ test("POST /api/integration/patients validates required fields and creates patie
       url: "/api/integration/patients",
       headers: API_KEY_HEADER,
       body: {
-        full_name: "Jordan Ellis",
+        full_name: "Rohan Kulkarni",
         phone: "+1-555-0199",
         date_of_birth: "1992-05-10",
       },

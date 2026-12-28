@@ -247,7 +247,7 @@ export function AuthPage() {
                     <Label htmlFor="signup-name">Full name</Label>
                     <Input
                       id="signup-name"
-                      placeholder="Dr. Jordan Ellis"
+                      placeholder="Dr. Kavitha Reddy"
                       {...signupForm.register("fullName")}
                     />
                     {signupForm.formState.errors.fullName && (

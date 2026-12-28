@@ -515,7 +515,7 @@ export function PatientsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="p-name">Full Name *</Label>
-                <Input id="p-name" placeholder="e.g. Clara Jenkins" {...form.register("full_name")} />
+                <Input id="p-name" placeholder="e.g. Ananya Sharma" {...form.register("full_name")} />
                 {form.formState.errors.full_name && (
                   <p className="text-xs text-destructive">{form.formState.errors.full_name.message}</p>
                 )}
