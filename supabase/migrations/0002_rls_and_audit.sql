@@ -333,7 +333,7 @@ BEGIN
   END IF;
 
   IF TG_TABLE_NAME = 'patients' THEN
-    v_patient_id := v_entity_id;
+    v_patient_id := CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE v_entity_id END;
     IF TG_OP = 'INSERT' THEN
       v_summary := 'Registered patient ' || NEW.full_name || ' (' || NEW.patient_number || ')';
     ELSIF TG_OP = 'UPDATE' THEN
