@@ -31,8 +31,8 @@ export function Logo({ compact = false, className }: LogoProps) {
           <span className="font-display text-[17px] font-bold tracking-tight text-foreground">
             Medi<span className="text-primary">Core</span>
           </span>
-          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground mt-0.5">
-            Hospital Suite
+          <span className="text-[9.5px] font-medium uppercase tracking-[0.07em] text-muted-foreground mt-0.5 whitespace-nowrap">
+            Multispeciality Hospital
           </span>
         </div>
       )}

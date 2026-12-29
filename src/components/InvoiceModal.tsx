@@ -58,7 +58,7 @@ export function InvoiceModal({ invoice, onClose }: InvoiceModalProps) {
             <div className="space-y-2">
               <Logo />
               <p className="text-xs text-muted-foreground leading-relaxed">
-                MediCore Multispecialty Hospital (Demo Environment)
+                MediCore Multispeciality Hospital (Demo Environment)
                 <br />
                 Billing &amp; Revenue Desk · Bengaluru, Karnataka
               </p>
